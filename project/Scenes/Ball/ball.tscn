@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://dwrc3pcai0kgo"]
 
-[ext_resource type="Script" path="res://Scenes/Ball/ball.gd" id="1_75iub"]
+[ext_resource type="Script" uid="uid://ckf0g3ys2tunq" path="res://Scenes/Ball/ball.gd" id="1_75iub"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_mupvj"]
 

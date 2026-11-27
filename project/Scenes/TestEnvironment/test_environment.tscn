@@ -1,6 +1,6 @@
 [gd_scene load_steps=26 format=3 uid="uid://bqq4rpleyxb6l"]
 
-[ext_resource type="Script" path="res://Scenes/TestEnvironment/test_environment.gd" id="1_jwqji"]
+[ext_resource type="Script" uid="uid://c1ebdg3djj2f1" path="res://Scenes/TestEnvironment/test_environment.gd" id="1_jwqji"]
 [ext_resource type="PackedScene" uid="uid://dmp03r3e0fha3" path="res://Scenes/Player/player.tscn" id="1_tss0b"]
 [ext_resource type="PackedScene" uid="uid://b27edeau1d236" path="res://Scenes/BoxTerrainBlock/box_terrain_block.tscn" id="2_jgjud"]
 [ext_resource type="PackedScene" uid="uid://dwrc3pcai0kgo" path="res://Scenes/Ball/ball.tscn" id="4_dyomf"]

@@ -63,15 +63,15 @@ float getPixelSeparationFromLinearDepth(float linear_depth){
 	if (max_culling > 0.) {
 		linear_depth = min(linear_depth, max_culling);
 	}
-	
+
 	float linear_depth_in_pixels = linear_depth * pixel_per_meter * depth_scale;
-	
+
 	float separation_in_pixels = eye_distance_in_pixels * (
 		min_distance_in_pixels + linear_depth_in_pixels
 	) / (
 		eye_screen_distance_in_pixels + min_distance_in_pixels + linear_depth_in_pixels
 	);
-	
+
 	return separation_in_pixels;
 }
 
@@ -92,94 +92,94 @@ float getOffsetFromCentralPixel(sampler2D depth_tex, mat4 inv_projection_matrix)
 }
 
 
-vec2 getNoisePixelCoordCenterToBorders(vec2 uv_coord, vec2 viewport_size, sampler2D depth_tex, 
+vec2 getNoisePixelCoordCenterToBorders(vec2 uv_coord, vec2 viewport_size, sampler2D depth_tex,
 		mat4 inv_projection_matrix){
-	
+
 	vec2 pix_coord = uv_coord * viewport_size;
 	float pixel_repeat = (eye_distance_in_pixels * depth_scale * 2.) + 1.;
-	
+
 	vec2 current_pixel = pix_coord;
-	
+
 	float screen_midpoint = viewport_size.x * 0.5;
 	bool left_of_center = current_pixel.x < screen_midpoint;
 	float offset_sign = left_of_center ? -1. : 1.;
-	
+
 	float side_offset = eye_distance_in_pixels * 0.5; // TODO doesn't work
 	side_offset = getPixelSeparation(vec2(0.5, pix_coord.y), depth_tex, inv_projection_matrix) * 0.5; // TODO doesn't work either
 	side_offset = getPixelSeparation(pix_coord, depth_tex, inv_projection_matrix) * 0.5; // TODO doesn't work either
 	current_pixel.x -= side_offset * offset_sign;
-	
+
 	// arbitrarily large number, see if a number can be calculated instead?
 	int max_iterations = 128;
 	for (int i = 0; i < max_iterations; i++) {
-		
-		float pixel_separation = getPixelSeparation(current_pixel / viewport_size, 
+
+		float pixel_separation = getPixelSeparation(current_pixel / viewport_size,
 				depth_tex, inv_projection_matrix);
-		
+
 		float offset = pixel_repeat * offset_sign;
-		
+
 		if (wall_eyed) {
 			offset = pixel_separation * offset_sign;
 		} else {
 			offset -= pixel_separation * offset_sign;
 		}
-		
+
 		float offset_midpoint = current_pixel.x - (offset * 0.5);
-		
+
 		// Equivalent of a boolean xor as ^^ is not supported yet
 		if (left_of_center != (offset_midpoint < screen_midpoint - (side_offset * offset_sign))) {
 			break;
 		}
 		current_pixel.x -= offset;
-		
+
 	}
-	
+
 	current_pixel.x += side_offset * offset_sign;
-	
+
 	// For centering the pattern image used
 	current_pixel.x = mod(current_pixel.x, pixel_repeat) - (viewport_size.x * 0.5 - pixel_repeat);
-	
+
 	return current_pixel;
 }
 
 
-vec2 getNoisePixelSideToSide(vec2 pix_coord, vec2 viewport_size, sampler2D depth_tex, 
+vec2 getNoisePixelSideToSide(vec2 pix_coord, vec2 viewport_size, sampler2D depth_tex,
 		mat4 inv_projection_matrix, bool left_to_right){
-	
+
 	float pixel_repeat = (eye_distance_in_pixels * depth_scale * 2.) + 1.;
 	float position_sign = left_to_right ? -1. : 1.;
-	
+
 	float left_offset = getOffsetFromCentralPixel(depth_tex, inv_projection_matrix);
-	
+
 	vec2 current_pixel = pix_coord;
 	current_pixel.x += left_offset * position_sign;
-	
+
 	// arbitrarily large number, see if a number can be calculated instead?
 	int max_iterations = 128;
-	
+
 	for (int i = 0; i < max_iterations; i++) {
-		
-		if ((left_to_right && current_pixel.x < 0.) 
+
+		if ((left_to_right && current_pixel.x < 0.)
 				|| (!left_to_right && current_pixel.x > viewport_size.x)) {
 			break;
 		}
-		
-		float pixel_separation = getPixelSeparation(current_pixel / viewport_size, 
+
+		float pixel_separation = getPixelSeparation(current_pixel / viewport_size,
 				depth_tex, inv_projection_matrix);
-		
+
 		float offset = pixel_repeat;
-		
+
 		if (wall_eyed) {
 			offset = pixel_separation;
 		} else {
 			offset -= pixel_separation;
 		}
 		current_pixel.x += offset * position_sign;
-		
+
 	}
-	
+
 	current_pixel.x = mod(current_pixel.x, pixel_repeat);
-	
+
 	return current_pixel;
 }
 
@@ -216,7 +216,7 @@ vec3 getPatternColorFromPosition(vec2 noise_pix_coord, sampler2D noise_img, samp
 		vec2 noise_coord = noise_pix_coord / noise_res;
 		noise_color = texture(pattern_tex, noise_coord).rgb;
 	}
-	
+
 	if (round_colors) {
 		noise_color = round(noise_color);
 	}
@@ -236,44 +236,44 @@ vec3 addColorInFrontOfColor(vec3 background_color, vec4 front_color){
 
 vec3 addSingleReticle(vec3 initial_color, vec2 uv_coord, float x_offset, vec2 viewport_size,
 		mat4 inv_projection_matrix){
-	
+
 	vec2 reticle_res = vec2(textureSize(reticle_img, 0));
 	vec2 half_reticle_res = reticle_res * 0.5;
 	vec2 offset_from_center_coord = (uv_coord - 0.5) * viewport_size;
-	
-	// if we are above or under reticle height, 
+
+	// if we are above or under reticle height,
 	// the reticle cannot be there and we return the initial color instead
 	if ((abs(offset_from_center_coord.y) > half_reticle_res.y)){
 //		return vec3(1.0);
 		return initial_color;
 	}
-	
+
 	vec3 color_result = initial_color;
-	
-	
+
+
 	if (abs(offset_from_center_coord.x + x_offset) < half_reticle_res.x){
 		vec2 reticle_coord = offset_from_center_coord + vec2(x_offset, 0.) - half_reticle_res;
 		vec2 reticle_uv = reticle_coord / reticle_res;
 		vec4 reticle_color = texture(reticle_img, reticle_uv);
 		color_result = addColorInFrontOfColor(initial_color, reticle_color);
 	}
-	
+
 	return color_result;
 }
 
 
-vec3 addReticles(vec3 initial_color, vec2 uv_coord, vec2 viewport_size, 
+vec3 addReticles(vec3 initial_color, vec2 uv_coord, vec2 viewport_size,
 		sampler2D depth_tex, mat4 inv_projection_matrix) {
-	
+
 	vec2 pix_coord = uv_coord * viewport_size;
 	float left_offset = getOffsetFromCentralPixel(depth_tex, inv_projection_matrix);
-	
+
 	vec3 color_result = initial_color;
 	// Right reticle
 	color_result = addSingleReticle(color_result, uv_coord, left_offset, viewport_size, inv_projection_matrix);
 	// Left reticle
 	color_result = addSingleReticle(color_result, uv_coord, -left_offset, viewport_size, inv_projection_matrix);
-	
+
 	return color_result;
 }
 
@@ -309,14 +309,14 @@ vec3 horizontal_blur(vec2 uv_coord, vec2 viewport_size, sampler2D screen_tex){
 }
 
 
-vec3 addColor(vec3 noise_color, vec2 uv_coord, vec2 viewport_size, 
+vec3 addColor(vec3 noise_color, vec2 uv_coord, vec2 viewport_size,
 		sampler2D depth_tex, sampler2D screen_tex, mat4 inv_projection_matrix){
 	vec2 pix_coord = uv_coord * viewport_size;
 	float pixel_separation = getPixelSeparation(pix_coord, depth_tex, inv_projection_matrix);
-	
+
 	float screen_midpoint = viewport_size.x * 0.5;
 	bool left_of_center = pix_coord.x < screen_midpoint;
-	
+
 	// We get the colors corresponding to each eye viewing this pixel (left and right for wall-eyed)
 	float left_x = pix_coord.x;
 	float right_x = pix_coord.x;
@@ -346,7 +346,7 @@ vec3 addColor(vec3 noise_color, vec2 uv_coord, vec2 viewport_size,
 	vec2 right_uv = vec2(right_x / viewport_size.x, uv_coord.y);
 	vec3 left_color = horizontal_blur(left_uv, viewport_size, screen_tex);
 	vec3 right_color = horizontal_blur(right_uv, viewport_size, screen_tex);
-	
+
 	// We combine the colors depending on how light or dark the noise is
 	// Then add back noise in to make sure the noise patterns are visible
 	//vec3 color_mix = (left_color * noise_color) + (right_color * (1. - noise_color));
@@ -360,21 +360,21 @@ vec3 addColor(vec3 noise_color, vec2 uv_coord, vec2 viewport_size,
 // *********** FRAGMENT **********
 
 void fragment() {
-	
+
 	vec3 noise_color;
-	
+
 	if (from_center_to_borders) {
-		vec2 noise_pix_coord = getNoisePixelCoordCenterToBorders(SCREEN_UV, VIEWPORT_SIZE, 
+		vec2 noise_pix_coord = getNoisePixelCoordCenterToBorders(SCREEN_UV, VIEWPORT_SIZE,
 			depth_texture, INV_PROJECTION_MATRIX);
 		noise_color = getPatternColorFromPosition(noise_pix_coord, noise_img_1, pattern_img);
 	} else {
 		vec2 pix_coord = SCREEN_UV * VIEWPORT_SIZE;
 		// left to right
-		vec2 noise_pix_coord_left = getNoisePixelSideToSide(pix_coord, VIEWPORT_SIZE, depth_texture, 
+		vec2 noise_pix_coord_left = getNoisePixelSideToSide(pix_coord, VIEWPORT_SIZE, depth_texture,
 				INV_PROJECTION_MATRIX, true);
 		vec3 noise_color_left = getPatternColorFromPosition(noise_pix_coord_left, noise_img_1, pattern_img);
 		// right to left
-		vec2 noise_pix_coord_right = getNoisePixelSideToSide(pix_coord, VIEWPORT_SIZE, depth_texture, 
+		vec2 noise_pix_coord_right = getNoisePixelSideToSide(pix_coord, VIEWPORT_SIZE, depth_texture,
 				INV_PROJECTION_MATRIX, false);
 		// we offset vertically by half the pattern texture to avoid pattern interference between the two
 		vec2 noise_res = vec2(textureSize(pattern_img, 0));
@@ -382,27 +382,27 @@ void fragment() {
 		// we combine both to have a symmetric effect and limit side echoes
 		noise_color = (noise_color_left + noise_color_right) * 0.5;
 	}
-	
+
 	vec3 color_result = noise_color;
-	
+
 	if (show_screen) {
 		//vec3 screen = texture(screen_texture, SCREEN_UV).rgb;
 		//color_result = ((color_result * 0.9) + (screen * 0.1));
-		color_result = addColor(noise_color, SCREEN_UV, VIEWPORT_SIZE, 
+		color_result = addColor(noise_color, SCREEN_UV, VIEWPORT_SIZE,
 				depth_texture, screen_texture, INV_PROJECTION_MATRIX);
 	}
-	
+
 	if (show_reticle){
-		color_result = addReticles(color_result, SCREEN_UV, VIEWPORT_SIZE, 
+		color_result = addReticles(color_result, SCREEN_UV, VIEWPORT_SIZE,
 				depth_texture, INV_PROJECTION_MATRIX);
 	}
-	
+
 	ALBEDO = color_result;
-	
+
 	//ALBEDO = texture(screen_texture, SCREEN_UV).rgb;
-	
+
 	//ALBEDO = texture(noise_img_1, SCREEN_UV).rgb;
-	
+
 	//ALBEDO = getGreyNoiseColor(SCREEN_UV * VIEWPORT_SIZE, noise_img_1);
-	
+
 }

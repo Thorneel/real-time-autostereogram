@@ -1,9 +1,9 @@
 [gd_scene load_steps=20 format=3 uid="uid://dmp03r3e0fha3"]
 
-[ext_resource type="Script" path="res://Scenes/Player/player.gd" id="1_4jd05"]
+[ext_resource type="Script" uid="uid://bcsc0v1yja8lh" path="res://Scenes/Player/player.gd" id="1_4jd05"]
 [ext_resource type="PackedScene" uid="uid://bmjtlxk5ehrr4" path="res://Scenes/ScreenProjectionMesh/screen_projection_mesh.tscn" id="2_3uow2"]
 [ext_resource type="Texture2D" uid="uid://b8gpa7i0tatbj" path="res://Scenes/ScreenProjectionMesh/reticle_dot_small.png" id="3_s5j4t"]
-[ext_resource type="Shader" path="res://Scenes/ScreenProjectionMesh/center_to_borders_autostereogram.gdshader" id="3_wmpnk"]
+[ext_resource type="Shader" uid="uid://cxd8xo1ylfe8c" path="res://Scenes/ScreenProjectionMesh/center_to_borders_autostereogram.gdshader" id="3_wmpnk"]
 [ext_resource type="Texture2D" uid="uid://wjiwp2s824h6" path="res://Scenes/ScreenProjectionMesh/random_lines2.png" id="4_sw31u"]
 [ext_resource type="PackedScene" uid="uid://dwrc3pcai0kgo" path="res://Scenes/Ball/ball.tscn" id="4_tvaa7"]
 
@@ -30,18 +30,18 @@ shader_parameter/max_culling = -1.0
 shader_parameter/depth_scale = 1.0
 shader_parameter/wall_eyed = true
 shader_parameter/from_center_to_borders = false
+shader_parameter/noise_img_1 = SubResource("ViewportTexture_loiew")
+shader_parameter/noise_img_2 = SubResource("ViewportTexture_vfv25")
 shader_parameter/use_greyscale = true
 shader_parameter/noise_displ_green = Vector2(73, 377)
 shader_parameter/noise_displ_blue = Vector2(183, 271)
+shader_parameter/pattern_img = ExtResource("4_sw31u")
 shader_parameter/use_noise = true
 shader_parameter/round_colors = false
 shader_parameter/show_screen = true
 shader_parameter/show_reticle = true
-shader_parameter/reticle_opacity = 0.2
-shader_parameter/noise_img_1 = SubResource("ViewportTexture_loiew")
-shader_parameter/noise_img_2 = SubResource("ViewportTexture_vfv25")
-shader_parameter/pattern_img = ExtResource("4_sw31u")
 shader_parameter/reticle_img = ExtResource("3_s5j4t")
+shader_parameter/reticle_opacity = 0.2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_js6rt"]
 albedo_color = Color(1, 0, 0, 1)
@@ -144,11 +144,11 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_kwf73"]
 _data = {
-"RESET": SubResource("Animation_24bn7"),
-"after_throwing": SubResource("Animation_a4jak"),
-"hold_throw": SubResource("Animation_xtsut"),
-"move": SubResource("Animation_xdpvw"),
-"prepare_throw": SubResource("Animation_acn2c")
+&"RESET": SubResource("Animation_24bn7"),
+&"after_throwing": SubResource("Animation_a4jak"),
+&"hold_throw": SubResource("Animation_xtsut"),
+&"move": SubResource("Animation_xdpvw"),
+&"prepare_throw": SubResource("Animation_acn2c")
 }
 
 [node name="Player" type="CharacterBody3D"]

@@ -1,11 +1,11 @@
-[gd_scene load_steps=15 format=3 uid="uid://bmjtlxk5ehrr4"]
+[gd_scene format=3 uid="uid://bmjtlxk5ehrr4"]
 
-[ext_resource type="Shader" path="res://Scenes/ScreenProjectionMesh/center_to_borders_autostereogram.gdshader" id="1_wcv8o"]
+[ext_resource type="Shader" uid="uid://cxd8xo1ylfe8c" path="res://Scenes/ScreenProjectionMesh/center_to_borders_autostereogram.gdshader" id="1_wcv8o"]
 [ext_resource type="Texture2D" uid="uid://wjiwp2s824h6" path="res://Scenes/ScreenProjectionMesh/random_lines2.png" id="2_odxvr"]
-[ext_resource type="Script" path="res://Scenes/ScreenProjectionMesh/screen_projection_mesh.gd" id="3_m755t"]
+[ext_resource type="Script" uid="uid://b478uqr0csi2b" path="res://Scenes/ScreenProjectionMesh/screen_projection_mesh.gd" id="3_m755t"]
 [ext_resource type="Texture2D" uid="uid://b8gpa7i0tatbj" path="res://Scenes/ScreenProjectionMesh/reticle_dot_small.png" id="3_orka5"]
-[ext_resource type="Script" path="res://Scenes/ScreenProjectionMesh/noise_viewport.gd" id="5_fsml1"]
-[ext_resource type="Script" path="res://Scenes/ScreenProjectionMesh/noise_sphere_viewport.gd" id="6_ikdjp"]
+[ext_resource type="Script" uid="uid://dnwv013j57c6n" path="res://Scenes/ScreenProjectionMesh/noise_viewport.gd" id="5_fsml1"]
+[ext_resource type="Script" uid="uid://dev52ktfueur4" path="res://Scenes/ScreenProjectionMesh/noise_sphere_viewport.gd" id="6_ikdjp"]
 [ext_resource type="PackedScene" uid="uid://i8ld303fujac" path="res://Scenes/NoiseSphere/noise_sphere.tscn" id="6_pu88f"]
 [ext_resource type="PackedScene" uid="uid://baq1khr4tnfv" path="res://Scenes/NoiseBox/noise_box.tscn" id="8_hgi2g"]
 
@@ -28,18 +28,18 @@ shader_parameter/max_culling = -1.0
 shader_parameter/depth_scale = 1.0
 shader_parameter/wall_eyed = true
 shader_parameter/from_center_to_borders = false
+shader_parameter/noise_img_1 = SubResource("ViewportTexture_rahm0")
+shader_parameter/noise_img_2 = SubResource("ViewportTexture_h7nnm")
 shader_parameter/use_greyscale = true
 shader_parameter/noise_displ_green = Vector2(73, 377)
 shader_parameter/noise_displ_blue = Vector2(183, 271)
+shader_parameter/pattern_img = ExtResource("2_odxvr")
 shader_parameter/use_noise = true
 shader_parameter/round_colors = false
 shader_parameter/show_screen = true
 shader_parameter/show_reticle = true
-shader_parameter/reticle_opacity = 0.2
-shader_parameter/noise_img_1 = SubResource("ViewportTexture_rahm0")
-shader_parameter/noise_img_2 = SubResource("ViewportTexture_h7nnm")
-shader_parameter/pattern_img = ExtResource("2_odxvr")
 shader_parameter/reticle_img = ExtResource("3_orka5")
+shader_parameter/reticle_opacity = 0.2
 
 [sub_resource type="QuadMesh" id="QuadMesh_6372g"]
 flip_faces = true
@@ -54,7 +54,7 @@ resource_local_to_scene = true
 generate_mipmaps = false
 noise = SubResource("FastNoiseLite_qn3k0")
 
-[node name="ScreenProjectionMesh" type="MeshInstance3D"]
+[node name="ScreenProjectionMesh" type="MeshInstance3D" unique_id=1349039624]
 process_mode = 3
 visible = false
 material_override = SubResource("ShaderMaterial_tghil")
@@ -65,11 +65,11 @@ gi_mode = 0
 mesh = SubResource("QuadMesh_6372g")
 script = ExtResource("3_m755t")
 
-[node name="NoiseViewport1" type="SubViewport" parent="."]
+[node name="NoiseViewport1" type="SubViewport" parent="." unique_id=377995099]
 disable_3d = true
 script = ExtResource("5_fsml1")
 
-[node name="NoiseTextureRect" type="TextureRect" parent="NoiseViewport1"]
+[node name="NoiseTextureRect" type="TextureRect" parent="NoiseViewport1" unique_id=391877250]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -77,11 +77,11 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("NoiseTexture2D_rvsc6")
 
-[node name="NoiseViewport2" type="SubViewport" parent="."]
+[node name="NoiseViewport2" type="SubViewport" parent="." unique_id=778383648]
 disable_3d = true
 script = ExtResource("5_fsml1")
 
-[node name="NoiseTextureRect" type="TextureRect" parent="NoiseViewport2"]
+[node name="NoiseTextureRect" type="TextureRect" parent="NoiseViewport2" unique_id=1933560089]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -89,37 +89,40 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("NoiseTexture2D_rvsc6")
 
-[node name="NoiseSphereViewport1" type="SubViewport" parent="."]
+[node name="NoiseSphereViewport1" type="SubViewport" parent="." unique_id=451726882]
+own_world_3d = true
 script = ExtResource("6_ikdjp")
 
-[node name="NoiseSphere1" parent="NoiseSphereViewport1" instance=ExtResource("6_pu88f")]
+[node name="NoiseSphere1" parent="NoiseSphereViewport1" unique_id=122762328 instance=ExtResource("6_pu88f")]
 unique_name_in_owner = true
 visible = false
+layers = 1
 
-[node name="NoiseBox1" parent="NoiseSphereViewport1" instance=ExtResource("8_hgi2g")]
+[node name="NoiseBox1" parent="NoiseSphereViewport1" unique_id=1160513287 instance=ExtResource("8_hgi2g")]
 unique_name_in_owner = true
 
-[node name="CameraFront" type="Camera3D" parent="NoiseSphereViewport1/NoiseBox1"]
-cull_mask = 524288
+[node name="CameraFront" type="Camera3D" parent="NoiseSphereViewport1/NoiseBox1" unique_id=1247685101]
+cull_mask = 1
 
-[node name="RemoteTransform3D" type="RemoteTransform3D" parent="NoiseSphereViewport1/NoiseBox1/CameraFront"]
+[node name="RemoteTransform3D" type="RemoteTransform3D" parent="NoiseSphereViewport1/NoiseBox1/CameraFront" unique_id=1328712919]
 remote_path = NodePath("../../../../NoiseSphereViewport2/NoiseBox2/NodeForHoldingCamera")
 update_position = false
 update_scale = false
 
-[node name="NoiseSphereViewport2" type="SubViewport" parent="."]
+[node name="NoiseSphereViewport2" type="SubViewport" parent="." unique_id=1075614864]
+own_world_3d = true
 script = ExtResource("6_ikdjp")
 
-[node name="NoiseSphere2" parent="NoiseSphereViewport2" instance=ExtResource("6_pu88f")]
+[node name="NoiseSphere2" parent="NoiseSphereViewport2" unique_id=1460813095 instance=ExtResource("6_pu88f")]
 unique_name_in_owner = true
 visible = false
+layers = 1
 
-[node name="NoiseBox2" parent="NoiseSphereViewport2" instance=ExtResource("8_hgi2g")]
+[node name="NoiseBox2" parent="NoiseSphereViewport2" unique_id=1576637345 instance=ExtResource("8_hgi2g")]
 unique_name_in_owner = true
 
-[node name="NodeForHoldingCamera" type="Node3D" parent="NoiseSphereViewport2/NoiseBox2"]
-transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0, 0, 0)
+[node name="NodeForHoldingCamera" type="Node3D" parent="NoiseSphereViewport2/NoiseBox2" unique_id=1819001751]
 
-[node name="CameraBack" type="Camera3D" parent="NoiseSphereViewport2/NoiseBox2/NodeForHoldingCamera"]
+[node name="CameraBack" type="Camera3D" parent="NoiseSphereViewport2/NoiseBox2/NodeForHoldingCamera" unique_id=1268205588]
 transform = Transform3D(1, -8.74228e-08, 8.74228e-08, 8.74228e-08, 1, 8.74228e-08, -8.74228e-08, -8.74228e-08, 1, 0, 0, 0)
-cull_mask = 524288
+cull_mask = 1

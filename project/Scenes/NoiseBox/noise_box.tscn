@@ -1,6 +1,6 @@
-[gd_scene load_steps=10 format=3 uid="uid://baq1khr4tnfv"]
+[gd_scene format=3 uid="uid://baq1khr4tnfv"]
 
-[ext_resource type="Script" path="res://Scenes/NoiseBox/noise_box.gd" id="1_mogri"]
+[ext_resource type="Script" uid="uid://y5gwv53yyr8u" path="res://Scenes/NoiseBox/noise_box.gd" id="1_mogri"]
 [ext_resource type="Texture2D" uid="uid://8jdsgevujhf6" path="res://Scenes/NoiseBox/noise_side.tres" id="1_oyxu2"]
 [ext_resource type="Texture2D" uid="uid://3pyba6635w64" path="res://Scenes/NoiseBox/noise_roof_ceiling.tres" id="2_krpda"]
 
@@ -38,35 +38,29 @@ disable_receive_shadows = true
 [sub_resource type="QuadMesh" id="QuadMesh_rtvsc"]
 material = SubResource("StandardMaterial3D_vtj8r")
 
-[node name="NoiseBox" type="Node3D"]
+[node name="NoiseBox" type="Node3D" unique_id=758821265]
 script = ExtResource("1_mogri")
 
-[node name="Back" type="MeshInstance3D" parent="."]
+[node name="Back" type="MeshInstance3D" parent="." unique_id=213783367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
-layers = 524288
 mesh = SubResource("QuadMesh_ufnwi")
 
-[node name="Front" type="MeshInstance3D" parent="."]
+[node name="Front" type="MeshInstance3D" parent="." unique_id=2057113936]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0.5)
-layers = 524288
 mesh = SubResource("QuadMesh_ufnwi")
 
-[node name="Right" type="MeshInstance3D" parent="."]
+[node name="Right" type="MeshInstance3D" parent="." unique_id=1750849568]
 transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -0.5, 0, 0)
-layers = 524288
 mesh = SubResource("QuadMesh_uc4m0")
 
-[node name="Left" type="MeshInstance3D" parent="."]
+[node name="Left" type="MeshInstance3D" parent="." unique_id=733862948]
 transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 0.5, 0, 0)
-layers = 524288
 mesh = SubResource("QuadMesh_uc4m0")
 
-[node name="Roof" type="MeshInstance3D" parent="."]
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=1435121419]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.5, 0)
-layers = 524288
 mesh = SubResource("QuadMesh_rtvsc")
 
-[node name="Ceiling" type="MeshInstance3D" parent="."]
+[node name="Ceiling" type="MeshInstance3D" parent="." unique_id=1756393426]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.5, 0)
-layers = 524288
 mesh = SubResource("QuadMesh_rtvsc")

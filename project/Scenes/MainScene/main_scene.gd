@@ -7,18 +7,19 @@ extends Node
 var test_env_scene = preload("res://Scenes/TestEnvironment/test_environment.tscn")
 
 
-func _unhandled_input(_event):
+func _unhandled_input(event):
 	
-	if Input.is_action_just_pressed("toggle_autostereogram"):
+	if event.is_action_pressed("toggle_autostereogram"):
 		Events.emit_signal("toggle_autostereogram")
 	
-	if Input.is_action_just_pressed("toggle_screen_in_autostereogram"):
+	if event.is_action_pressed("toggle_screen_in_autostereogram"):
 		Events.emit_signal("toggle_image_overlay")
 	
-	if Input.is_action_just_pressed("toggle_static_noise"):
+	if event.is_action_pressed("toggle_static_noise"):
 		Events.emit_signal("toggle_static_noise")
 	
-	if Input.is_action_just_pressed("menu"):
+	if event.is_action_pressed("menu"):
+		print(event)
 		menu.toggle()
 
 
