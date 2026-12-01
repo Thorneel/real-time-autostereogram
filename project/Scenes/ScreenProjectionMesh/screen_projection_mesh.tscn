@@ -8,6 +8,11 @@
 [ext_resource type="Script" uid="uid://dev52ktfueur4" path="res://Scenes/ScreenProjectionMesh/noise_sphere_viewport.gd" id="6_ikdjp"]
 [ext_resource type="PackedScene" uid="uid://i8ld303fujac" path="res://Scenes/NoiseSphere/noise_sphere.tscn" id="6_pu88f"]
 [ext_resource type="PackedScene" uid="uid://baq1khr4tnfv" path="res://Scenes/NoiseBox/noise_box.tscn" id="8_hgi2g"]
+[ext_resource type="Script" uid="uid://dgfgr3n1y41dv" path="res://Scenes/ScreenProjectionMesh/blur_viewport.gd" id="9_m5b41"]
+[ext_resource type="Shader" uid="uid://bat5cefevfgwh" path="res://Scenes/ScreenProjectionMesh/pass_shader.gdshader" id="10_866hp"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_866hp"]
+viewport_path = NodePath("BlurViewport")
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_rahm0"]
 viewport_path = NodePath("NoiseSphereViewport1")
@@ -40,6 +45,7 @@ shader_parameter/show_screen = true
 shader_parameter/show_reticle = true
 shader_parameter/reticle_img = ExtResource("3_orka5")
 shader_parameter/reticle_opacity = 0.2
+shader_parameter/blur_img = SubResource("ViewportTexture_866hp")
 
 [sub_resource type="QuadMesh" id="QuadMesh_6372g"]
 flip_faces = true
@@ -54,9 +60,19 @@ resource_local_to_scene = true
 generate_mipmaps = false
 noise = SubResource("FastNoiseLite_qn3k0")
 
+[sub_resource type="ViewportTexture" id="ViewportTexture_fb81d"]
+viewport_path = NodePath("CameraBlurViewport")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_87vt7"]
+resource_local_to_scene = true
+shader = ExtResource("10_866hp")
+shader_parameter/strength = 1.0
+shader_parameter/multiplier = 1.0
+
 [node name="ScreenProjectionMesh" type="MeshInstance3D" unique_id=1349039624]
 process_mode = 3
 visible = false
+layers = 2
 material_override = SubResource("ShaderMaterial_tghil")
 cast_shadow = 0
 extra_cull_margin = 16384.0
@@ -126,3 +142,35 @@ unique_name_in_owner = true
 [node name="CameraBack" type="Camera3D" parent="NoiseSphereViewport2/NoiseBox2/NodeForHoldingCamera" unique_id=1268205588]
 transform = Transform3D(1, -8.74228e-08, 8.74228e-08, 8.74228e-08, 1, 8.74228e-08, -8.74228e-08, -8.74228e-08, 1, 0, 0, 0)
 cull_mask = 1
+
+[node name="BlurViewport" type="SubViewport" parent="." unique_id=1201447498]
+unique_name_in_owner = true
+disable_3d = true
+render_target_update_mode = 4
+script = ExtResource("9_m5b41")
+
+[node name="TextureRect" type="TextureRect" parent="BlurViewport" unique_id=1019305652]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ViewportTexture_fb81d")
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="BlurViewport" unique_id=1196520272]
+copy_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="BlurViewport" unique_id=314416575]
+material = SubResource("ShaderMaterial_87vt7")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CameraBlurViewport" type="SubViewport" parent="." unique_id=840786358]
+unique_name_in_owner = true
+
+[node name="BlurCamera" type="Camera3D" parent="CameraBlurViewport" unique_id=2018691882]
+unique_name_in_owner = true
+cull_mask = 1048573

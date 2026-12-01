@@ -15,6 +15,7 @@ const DEFAULT_WALL_EYED = true
 #@onready var noise_sphere_texture:Texture2D = noise_sphere_material.albedo_texture
 #@onready var sphere_noise:Noise = noise_sphere_texture.get_noise()
 @onready var noise_camera_front:Camera3D = %NoiseBox1/CameraFront
+@onready var blur_viewport: SubViewport = %BlurViewport
 
 
 var mat:Material = get_material_override()
@@ -26,15 +27,24 @@ var static_noise = DEFAULT_STATIC_NOISE
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
+	_connect_events()
+	_configure_shader_parameters()
+
+
+func _connect_events():
 	Events.connect("toggle_autostereogram", Callable(self, "_on_toggle_autostereogram"))
 	Events.connect("toggle_image_overlay", Callable(self, "_on_toggle_image_overlay"))
 	Events.connect("toggle_static_noise", Callable(self, "_on_toggle_static_noise"))
 	Events.connect("set_eye_distance", Callable(self, "_on_set_eye_distance"))
 	Events.connect("toggle_wall_eyed", Callable(self, "_on_toggle_wall_eyed"))
+
+
+func _configure_shader_parameters():
 	static_noise = Config.get_static_noise(static_noise)
 	mat.set_shader_parameter("show_reticle", static_noise)
 	mat.set_shader_parameter("wall_eyed", Config.get_wall_eyed(DEFAULT_WALL_EYED))
 	_change_noise()
+	mat.set_shader_parameter("blur_img", blur_viewport.get_texture())
 
 
 

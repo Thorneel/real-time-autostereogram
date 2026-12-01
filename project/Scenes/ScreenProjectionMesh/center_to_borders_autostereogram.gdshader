@@ -35,7 +35,8 @@ uniform bool show_reticle = true;
 uniform sampler2D reticle_img;
 uniform float reticle_opacity = 0.2; // between 0 and 1
 
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+uniform sampler2D blur_img : filter_linear;
+//uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
 
 
@@ -389,7 +390,7 @@ void fragment() {
 		//vec3 screen = texture(screen_texture, SCREEN_UV).rgb;
 		//color_result = ((color_result * 0.9) + (screen * 0.1));
 		color_result = addColor(noise_color, SCREEN_UV, VIEWPORT_SIZE,
-				depth_texture, screen_texture, INV_PROJECTION_MATRIX);
+				depth_texture, blur_img, INV_PROJECTION_MATRIX);
 	}
 
 	if (show_reticle){
@@ -398,6 +399,8 @@ void fragment() {
 	}
 
 	ALBEDO = color_result;
+
+	//ALBEDO = texture(blur_img, SCREEN_UV).rgb;
 
 	//ALBEDO = texture(screen_texture, SCREEN_UV).rgb;
 
